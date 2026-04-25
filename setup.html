@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Claude Setup — The Audible</title>
+<style>
+  :root {
+    --bg-primary: #0A0A0A;
+    --bg-light: #F7F5F0;
+    --bg-white: #FFFFFF;
+    --text-on-dark: #FFFFFF;
+    --text-on-light: #3A3A3C;
+    --text-muted: #8E8E93;
+    --border: #E5E5EA;
+    --accent: #FF5F2E;
+    --accent-hover: #CC4A20;
+    --font-display: "Arial Black", Impact, "Arial Bold", Arial, sans-serif;
+    --font-heading: Arial, Helvetica, sans-serif;
+    --font-body: Georgia, "Times New Roman", serif;
+    --font-ui: Arial, Helvetica, sans-serif;
+    --font-mono: "Courier New", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-light);
+    color: var(--text-on-light);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .hero {
+    background: var(--bg-primary);
+    color: var(--text-on-dark);
+    padding: 28px 48px;
+    border-bottom: 4px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .logo-img { height: 40px; width: auto; display: block; }
+  .back-link {
+    color: var(--text-on-dark);
+    text-decoration: none;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 2px solid var(--text-on-dark);
+    padding: 10px 16px;
+    border-radius: 2px;
+    transition: background 120ms ease;
+  }
+  .back-link:hover { background: var(--text-on-dark); color: var(--bg-primary); }
+
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+  .doc-title {
+    font-family: var(--font-display);
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--bg-primary);
+    line-height: 1.15;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+  .doc-sub {
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 36px;
+    font-size: 15px;
+  }
+  h2 {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--bg-primary);
+    margin: 40px 0 12px;
+    padding-left: 14px;
+    border-left: 4px solid var(--accent);
+    line-height: 1.3;
+  }
+  h3 {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--bg-primary);
+    margin: 22px 0 8px;
+  }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 18px 22px; }
+  li { margin-bottom: 6px; }
+  a { color: var(--accent); }
+  a:hover { color: var(--accent-hover); }
+  code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 2px;
+  }
+  pre {
+    background: var(--bg-primary);
+    color: var(--text-on-dark);
+    padding: 16px 20px;
+    border-radius: 2px;
+    border-left: 4px solid var(--accent);
+    overflow-x: auto;
+    margin: 0 0 18px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  pre code { background: transparent; border: none; padding: 0; color: inherit; }
+  blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--bg-white);
+    padding: 14px 18px;
+    margin: 0 0 18px;
+    color: var(--text-on-light);
+    font-style: italic;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 22px;
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    font-size: 14px;
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--bg-primary);
+    color: var(--text-on-dark);
+    font-family: var(--font-ui);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 12px;
+  }
+  tr:last-child td { border-bottom: none; }
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+  }
+  strong { color: var(--bg-primary); }
+  footer {
+    background: var(--bg-primary);
+    color: var(--text-muted);
+    padding: 20px 48px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    text-align: center;
+  }
+  footer .brand { color: var(--text-on-dark); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="logo">
+    <img src="assets/logo-orange.png" alt="The Audible" class="logo-img" />
+  </div>
+  <a class="back-link" href="index.html">← Back to Dashboard</a>
+</header>
+
+<main>
+  <h1 class="doc-title">Claude Setup</h1>
+  <p class="doc-sub">One-time setup so your dashboard buttons actually do something. Plan ~20 minutes.</p>
+
+  <h2>1. Install Claude Code</h2>
+  <p><strong>Mac:</strong></p>
+  <pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+  <p><strong>Windows:</strong> Download the installer at <a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a>.</p>
+  <p>Sign in with your <code>@the-audible.com</code> Google account when prompted.</p>
+
+  <h2>2. Install The Audible's custom skills</h2>
+  <p>Custom skills (<code>the-audible-design</code>, <code>adobe-sign</code>, <code>securetech</code>) live in a private GitHub repo. Clone it into your Claude skills directory.</p>
+  <h3>Mac / Linux</h3>
+  <pre><code>mkdir -p ~/.claude/skills
+cd ~/.claude/skills
+git clone https://github.com/gnsfisher/The-audible.git .</code></pre>
+  <h3>Windows (PowerShell)</h3>
+  <pre><code>mkdir $HOME\.claude\skills -Force
+cd $HOME\.claude\skills
+git clone https://github.com/gnsfisher/The-audible.git .</code></pre>
+  <blockquote>First time? Ping George for repo access and SSH-key help.</blockquote>
+  <p>To pull updates later: <code>cd ~/.claude/skills &amp;&amp; git pull</code>.</p>
+  <p>The built-in skills (<code>sales:*</code>, <code>marketing:*</code>, <code>legal:*</code>, <code>customer-support:*</code>, <code>engineering:*</code>, <code>data:*</code>, <code>common-room:*</code>, <code>slack-by-salesforce:*</code>) ship with Claude Code — you do not install those.</p>
+
+  <h2>3. Connect required MCPs</h2>
+  <p>Open Claude Code → Settings → Connectors. Connect these based on your role:</p>
+  <table>
+    <thead>
+      <tr><th>Role</th><th>Required</th><th>Optional</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Sales</strong></td><td>Fathom, Common Room, HubSpot, Gmail, Calendar</td><td>Slack</td></tr>
+      <tr><td><strong>Marketing</strong></td><td>HubSpot, Gmail, Slack</td><td>Canva, Common Room</td></tr>
+      <tr><td><strong>Ops</strong></td><td>Adobe Sign (env vars), HubSpot, Gmail</td><td>Slack, Calendar</td></tr>
+      <tr><td><strong>Support</strong></td><td>HubSpot, Gmail, Slack</td><td>Fathom</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Adobe Sign</strong> needs Python + <code>.env</code> setup in the skill folder. See <code>~/.claude/skills/adobe-sign/README.md</code>.</p>
+
+  <h2>4. Verify it works</h2>
+  <p>Open Claude Code and run each of these:</p>
+  <pre><code>/sales:daily-briefing
+/the-audible-design
+/marketing:brand-review hello world</code></pre>
+  <p>If all three respond without "skill not found," you're set.</p>
+
+  <h2>5. Use the dashboard</h2>
+  <p>Bookmark the team dashboard URL. Click any card → it opens Claude with the prompt prefilled. The card also copies the prompt to your clipboard as a fallback.</p>
+
+  <hr />
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>"Skill not found"</strong> → re-run <code>git pull</code> in <code>~/.claude/skills</code>. Make sure the folder name matches exactly (e.g., <code>the-audible-design</code>, not <code>audible-design</code>).</li>
+    <li><strong>MCP connection fails</strong> → re-auth in Settings → Connectors. For Adobe Sign, check <code>.env</code> values.</li>
+    <li><strong>Dashboard button does nothing</strong> → confirm you are signed in to <code>claude.ai</code> in the same browser.</li>
+  </ul>
+  <p>Questions: <code>#claude-help</code> in Slack or DM George.</p>
+</main>
+
+<footer>
+  <span class="brand">THE AUDIBLE</span> · Team Dashboard Setup Guide
+</footer>
+
+<script>
+(function authCheck() {
+  const STORAGE_KEY = 'audible_dash_auth_v2';
+  const SESSION_HOURS = 12;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return window.location.replace('gate.html');
+    const { ts } = JSON.parse(raw);
+    if (Date.now() - ts > SESSION_HOURS * 3600 * 1000) {
+      localStorage.removeItem(STORAGE_KEY);
+      return window.location.replace('gate.html');
+    }
+  } catch (e) {
+    return window.location.replace('gate.html');
+  }
+})();
+</script>
+
+</body>
+</html>

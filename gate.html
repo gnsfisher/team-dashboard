@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Audible — Team Access</title>
+<style>
+  :root {
+    --bg-primary: #0A0A0A;
+    --bg-elevated: #1C1C1E;
+    --text-on-dark: #FFFFFF;
+    --text-muted: #8E8E93;
+    --border: rgba(255,255,255,0.12);
+    --accent: #FF5F2E;
+    --accent-hover: #CC4A20;
+    --font-display: "Arial Black", Impact, "Arial Bold", Arial, sans-serif;
+    --font-heading: Arial, Helvetica, sans-serif;
+    --font-body: Georgia, "Times New Roman", serif;
+    --font-ui: Arial, Helvetica, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg-primary);
+    color: var(--text-on-dark);
+    font-family: var(--font-body);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .gate {
+    width: 100%;
+    max-width: 420px;
+    background: var(--bg-elevated);
+    border-top: 4px solid var(--accent);
+    border-radius: 2px;
+    padding: 36px 32px 28px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .logo-img { height: 38px; width: auto; display: block; }
+  h1 {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .sub {
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+  label {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  input[type="password"], select {
+    width: 100%;
+    padding: 12px 14px;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    background: var(--bg-primary);
+    color: var(--text-on-dark);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type="password"]:focus, select:focus { border-color: var(--accent); }
+  .btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 13px 18px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--accent);
+    color: var(--text-on-dark);
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 120ms ease;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .err {
+    color: var(--accent);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    margin-top: 12px;
+    min-height: 18px;
+  }
+  .footnote {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-family: var(--font-ui);
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="gate">
+  <div class="logo">
+    <img src="assets/logo-orange.png" alt="The Audible" class="logo-img" />
+  </div>
+
+  <!-- STEP 1: Password -->
+  <div id="step-pw">
+    <h1>Team access</h1>
+    <p class="sub">Enter the team password to continue.</p>
+    <form id="form-pw">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autofocus autocomplete="current-password" />
+      <button class="btn" type="submit">Enter</button>
+      <div class="err" id="err-pw"></div>
+    </form>
+  </div>
+
+  <!-- STEP 2: Role -->
+  <div id="step-role" style="display:none;">
+    <h1>Pick your role</h1>
+    <p class="sub">Determines which workflows you'll see.</p>
+    <form id="form-role">
+      <label for="role">Role</label>
+      <select id="role">
+        <option value="sales">Sales</option>
+        <option value="marketing">Marketing</option>
+        <option value="ops">Ops</option>
+        <option value="support">Support</option>
+        <option value="admin">Admin (all workflows)</option>
+      </select>
+      <button class="btn" type="submit">Enter dashboard</button>
+      <div class="err" id="err-role"></div>
+    </form>
+  </div>
+
+  <div class="footnote">
+    Internal use only · The Audible team. Forgot the password? DM George.
+  </div>
+</div>
+
+<script>
+/* Client-side gate — deters casual access, not bank-grade auth.
+   To change the password:
+     1. Pick a new password.
+     2. Run: echo -n "yourpassword" | sha256sum
+     3. Replace EXPECTED_HASH below with the new hex value.
+*/
+const EXPECTED_HASH = '9994a10aeb90c388a50b505eacd5b47c53cf465ea65cd2f2744700a5ffd70e69';
+const STORAGE_KEY = 'audible_dash_auth_v2';
+const SESSION_HOURS = 12;
+
+async function sha256(str) {
+  const buf = new TextEncoder().encode(str);
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+const params = new URLSearchParams(window.location.search);
+const isSwitchRole = params.get('switch') === 'role';
+
+// Auto-redirect if already fully authed (password + role) and not expired,
+// unless explicitly switching role.
+(function checkExisting() {
+  if (isSwitchRole) {
+    // Skip step 1, jump to role picker if password still valid
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const { ts } = JSON.parse(raw);
+        if (Date.now() - ts < SESSION_HOURS * 3600 * 1000) {
+          showRoleStep();
+          return;
+        }
+      }
+    } catch (e) {}
+    return; // password expired — fall through to step 1
+  }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const { ts, role } = JSON.parse(raw);
+    if (Date.now() - ts < SESSION_HOURS * 3600 * 1000 && role) {
+      window.location.replace('index.html');
+    }
+  } catch (e) { /* ignore */ }
+})();
+
+function showRoleStep() {
+  document.getElementById('step-pw').style.display = 'none';
+  document.getElementById('step-role').style.display = 'block';
+  setTimeout(() => document.getElementById('role').focus(), 30);
+  // Pre-select previous role if present
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const { role } = JSON.parse(raw);
+      if (role) document.getElementById('role').value = role;
+    }
+  } catch (e) {}
+}
+
+document.getElementById('form-pw').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pw = document.getElementById('pw').value;
+  const err = document.getElementById('err-pw');
+  err.textContent = '';
+  const h = await sha256(pw);
+  if (h === EXPECTED_HASH) {
+    // Persist password-validated state without role yet
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ts: Date.now(), role: null }));
+    showRoleStep();
+  } else {
+    err.textContent = 'Wrong password.';
+    document.getElementById('pw').value = '';
+  }
+});
+
+document.getElementById('form-role').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const role = document.getElementById('role').value;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ts: Date.now(), role }));
+  window.location.replace('index.html');
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Audible — Team Dashboard</title>
+<style>
+  :root {
+    --bg-primary: #0A0A0A;
+    --bg-elevated: #1C1C1E;
+    --bg-strategic: #0F1E3A;
+    --bg-light: #F7F5F0;
+    --bg-white: #FFFFFF;
+    --text-on-dark: #FFFFFF;
+    --text-on-light: #3A3A3C;
+    --text-muted: #8E8E93;
+    --border: #E5E5EA;
+    --accent: #FF5F2E;
+    --accent-hover: #CC4A20;
+    --accent-soft: #FF8F6B;
+    --font-display: "Arial Black", Impact, "Arial Bold", Arial, sans-serif;
+    --font-heading: Arial, Helvetica, sans-serif;
+    --font-body: Georgia, "Times New Roman", serif;
+    --font-ui: Arial, Helvetica, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg-light);
+    color: var(--text-on-light);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--bg-primary);
+    color: var(--text-on-dark);
+    padding: 32px 48px 28px;
+    border-bottom: 4px solid var(--accent);
+  }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .logo-img { height: 44px; width: auto; display: block; }
+  .tagline {
+    font-family: var(--font-body); font-style: italic; color: var(--text-muted);
+    font-size: 14px; margin-top: 6px;
+  }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero-btn {
+    background: var(--accent);
+    color: var(--text-on-dark);
+    border: none;
+    padding: 14px 22px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 120ms ease;
+  }
+  .hero-btn:hover { background: var(--accent-hover); }
+  .hero-btn.secondary {
+    background: transparent;
+    border: 2px solid var(--text-on-dark);
+  }
+  .hero-btn.secondary:hover { background: var(--text-on-dark); color: var(--bg-primary); }
+  .hero-btn.ghost {
+    background: transparent;
+    border: 2px solid var(--text-muted);
+    color: var(--text-muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .hero-btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* TABS */
+  .tabs {
+    background: var(--bg-white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 18px 28px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    border-bottom: 4px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+  .tab:hover { color: var(--text-on-light); }
+  .tab.active {
+    color: var(--bg-primary);
+    border-bottom-color: var(--accent);
+  }
+  .tab .count {
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-left: 6px;
+  }
+
+  /* TAB PANELS */
+  .panel { display: none; padding: 36px 48px 64px; }
+  .panel.active { display: block; }
+  .panel-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 24px; }
+  .panel-bar { width: 4px; height: 28px; background: var(--accent); align-self: center; }
+  .panel-title {
+    font-family: var(--font-heading);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--bg-primary);
+  }
+  .panel-sub { color: var(--text-muted); font-family: var(--font-body); font-style: italic; }
+
+  /* CARD GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 22px 22px 20px;
+    cursor: pointer;
+    transition: border-color 120ms ease;
+    display: flex;
+    flex-direction: column;
+    min-height: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+  .card:hover { border-color: var(--bg-primary); }
+  .card:hover::before { opacity: 1; }
+  .card-title {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bg-primary);
+    margin-bottom: 8px;
+  }
+  .card-desc {
+    flex: 1;
+    color: var(--text-on-light);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  .card-skill {
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .card-arrow {
+    font-family: var(--font-display);
+    color: var(--accent);
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  /* MODAL */
+  .modal-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(10, 10, 10, 0.72);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-white);
+    border-top: 4px solid var(--accent);
+    border-radius: 2px;
+    width: 100%;
+    max-width: 520px;
+    padding: 28px;
+  }
+  .modal-title {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--bg-primary);
+    margin-bottom: 6px;
+  }
+  .modal-sub { color: var(--text-muted); font-style: italic; margin-bottom: 20px; font-size: 13px; }
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-on-light);
+    margin-bottom: 6px;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: var(--bg-white);
+    color: var(--text-on-light);
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .field textarea { min-height: 80px; resize: vertical; font-family: var(--font-body); }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+  .btn {
+    padding: 11px 18px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--accent); color: var(--text-on-dark); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ghost { background: transparent; color: var(--text-on-light); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--bg-primary); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg-primary);
+    color: var(--text-on-dark);
+    padding: 14px 18px;
+    border-left: 4px solid var(--accent);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    transform: translateY(120%);
+    transition: transform 200ms ease;
+    z-index: 200;
+    max-width: 360px;
+  }
+  .toast.show { transform: translateY(0); }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg-primary);
+    color: var(--text-muted);
+    padding: 24px 48px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  footer .brand { color: var(--text-on-dark); font-weight: 700; }
+
+  @media (max-width: 640px) {
+    .hero, .tabs, .panel, footer { padding-left: 20px; padding-right: 20px; }
+    .hero-top { flex-direction: column; align-items: flex-start; }
+    .logo-text { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-top">
+    <div>
+      <div class="logo">
+        <img src="assets/logo-orange.png" alt="The Audible" class="logo-img" />
+      </div>
+      <div class="tagline">Clarity beats charisma. Control beats hope.</div>
+    </div>
+    <div class="hero-actions">
+      <button class="hero-btn" data-action="morning-briefing">Morning Briefing</button>
+      <button class="hero-btn secondary" data-action="wbr">Weekly Business Review</button>
+      <a class="hero-btn ghost" href="setup.html" title="First-time setup for new teammates">Setup</a>
+    </div>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs" id="tabs"></nav>
+
+<!-- PANELS -->
+<main id="panels"></main>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-sub" id="modalSub"></div>
+    <form id="modalForm"></form>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" type="button" id="modalSubmit">Run in Claude</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<footer>
+  <span class="brand">THE AUDIBLE</span>
+  <span>Team Dashboard · v0.2 · Signed in as <strong id="footerRole" style="color: var(--accent);">…</strong> · <a href="gate.html?switch=role" style="color: var(--text-muted); text-decoration: underline;">Switch role</a> · <a href="#" id="signOut" style="color: var(--text-muted); text-decoration: underline;">Sign out</a></span>
+</footer>
+
+<script>
+/* ───────── AUTH GATE ───────── */
+const STORAGE_KEY = 'audible_dash_auth_v2';
+const SESSION_HOURS = 12;
+let CURRENT_ROLE = null;
+
+(function authCheck() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return window.location.replace('gate.html');
+    const { ts, role } = JSON.parse(raw);
+    if (Date.now() - ts > SESSION_HOURS * 3600 * 1000) {
+      localStorage.removeItem(STORAGE_KEY);
+      return window.location.replace('gate.html');
+    }
+    if (!role) return window.location.replace('gate.html?switch=role');
+    CURRENT_ROLE = role;
+  } catch (e) {
+    return window.location.replace('gate.html');
+  }
+})();
+
+/* ───────── DASHBOARD CONFIG ─────────
+   Each card produces a Claude prompt. Inputs (if any) become a modal form. */
+
+const ROLES = [
+  {
+    id: 'sales',
+    name: 'Sales',
+    headcount: 6,
+    sub: 'Pipeline-side processes. Run before, during, and after every conversation.',
+    cards: [
+      { title: 'Daily Briefing', desc: 'AM run-down: pipeline, tasks, today\'s meetings, priorities.', skill: 'sales:daily-briefing', prompt: '/sales:daily-briefing' },
+      { title: 'Call Prep', desc: 'Brief on a prospect before a meeting — context, talking points, risks.', skill: 'sales:call-prep',
+        extraRoles: ['support'],
+        inputs: [{ key: 'company', label: 'Company', placeholder: 'Acme Corp' }, { key: 'context', label: 'Context (optional)', type: 'textarea', placeholder: 'Discovery call, intro to CTO…' }],
+        prompt: '/sales:call-prep {company}\n\nContext: {context}' },
+      { title: 'Account Research', desc: 'Deep dive on a target account — fit, signals, contacts.', skill: 'common-room:account-research',
+        extraRoles: ['marketing'],
+        inputs: [{ key: 'company', label: 'Company', placeholder: 'Acme Corp' }],
+        prompt: '/common-room:account-research {company}' },
+      { title: 'Draft Outreach', desc: 'Personalized cold email or follow-up sequence.', skill: 'sales:draft-outreach',
+        inputs: [
+          { key: 'company', label: 'Company', placeholder: 'Acme Corp' },
+          { key: 'contact', label: 'Contact name', placeholder: 'Jane Doe, CRO' },
+          { key: 'angle', label: 'Angle / hook', type: 'textarea', placeholder: 'They just hired a head of partnerships…' }
+        ],
+        prompt: '/sales:draft-outreach\n\nCompany: {company}\nContact: {contact}\nAngle: {angle}' },
+      { title: 'Call Summary', desc: 'Process call notes/transcript into summary, next steps, CRM update.', skill: 'sales:call-summary',
+        extraRoles: ['support'],
+        inputs: [{ key: 'notes', label: 'Notes or transcript', type: 'textarea', placeholder: 'Paste raw notes or transcript…' }],
+        prompt: '/sales:call-summary\n\n{notes}' },
+    ]
+  },
+  {
+    id: 'marketing',
+    name: 'Marketing',
+    headcount: 3,
+    sub: 'Brand-aligned content and measurement. The Audible voice, every time.',
+    cards: [
+      { title: 'Draft Content', desc: 'Blog, social, or email copy on-brand.', skill: 'marketing:draft-content',
+        inputs: [
+          { key: 'format', label: 'Format', type: 'select', options: ['blog post', 'LinkedIn post', 'X thread', 'email', 'landing page'] },
+          { key: 'topic', label: 'Topic', placeholder: 'Why MSPs are bottlenecked at sales…' },
+          { key: 'angle', label: 'POV / angle (optional)', type: 'textarea' }
+        ],
+        prompt: '/marketing:draft-content\n\nFormat: {format}\nTopic: {topic}\nAngle: {angle}' },
+      { title: 'Email Sequence', desc: 'Multi-touch nurture or campaign sequence, brand-voiced.', skill: 'marketing:email-sequence',
+        extraRoles: ['sales'],
+        inputs: [
+          { key: 'audience', label: 'Audience', placeholder: 'MSP owners, 10–50 seats' },
+          { key: 'goal', label: 'Goal', placeholder: 'Book demo for Channel Launch' },
+          { key: 'count', label: 'Number of emails', placeholder: '5' }
+        ],
+        prompt: '/marketing:email-sequence\n\nAudience: {audience}\nGoal: {goal}\nLength: {count} emails' },
+      { title: 'Brand Review', desc: 'Audit a piece against The Audible voice + design rules.', skill: 'marketing:brand-review',
+        extraRoles: ['sales'],
+        inputs: [{ key: 'asset', label: 'Asset (paste content or link)', type: 'textarea' }],
+        prompt: '/marketing:brand-review\n\n{asset}' },
+      { title: 'Performance Report', desc: 'Pull marketing metrics into a clean weekly/monthly report.', skill: 'marketing:performance-report',
+        extraRoles: ['ops'],
+        inputs: [{ key: 'period', label: 'Period', placeholder: 'last 7 days / Q2 to date' }],
+        prompt: '/marketing:performance-report\n\nPeriod: {period}' },
+    ]
+  },
+  {
+    id: 'ops',
+    name: 'Ops',
+    headcount: 3,
+    sub: 'Contracts, signatures, compliance — the back-office runway.',
+    cards: [
+      { title: 'Send for Signature', desc: 'Route a PDF through Adobe Sign with the right signers.', skill: 'adobe-sign',
+        extraRoles: ['sales'],
+        inputs: [
+          { key: 'doc', label: 'Document path or name', placeholder: 'MSA – Acme.pdf' },
+          { key: 'signers', label: 'Signers (name + email, one per line)', type: 'textarea' }
+        ],
+        prompt: '/adobe-sign send\n\nDocument: {doc}\nSigners:\n{signers}' },
+      { title: 'NDA Triage', desc: 'Rapidly classify an inbound NDA: standard, redline, or escalate.', skill: 'legal:triage-nda',
+        extraRoles: ['sales'],
+        inputs: [{ key: 'nda', label: 'NDA text or file path', type: 'textarea' }],
+        prompt: '/legal:triage-nda\n\n{nda}' },
+      { title: 'Contract Review', desc: 'Review a contract against our playbook and flag risks.', skill: 'legal:review-contract',
+        inputs: [
+          { key: 'contract', label: 'Contract (paste or path)', type: 'textarea' },
+          { key: 'context', label: 'Context (counterparty, deal size)', placeholder: 'Acme – $48k ACV' }
+        ],
+        prompt: '/legal:review-contract\n\n{contract}\n\nContext: {context}' },
+      { title: 'Compliance Check', desc: 'Run a compliance check on a process, vendor, or document.', skill: 'legal:compliance-check',
+        inputs: [{ key: 'subject', label: 'What to check', type: 'textarea', placeholder: 'New vendor: HubSpot DPA…' }],
+        prompt: '/legal:compliance-check\n\n{subject}' },
+    ]
+  },
+  {
+    id: 'support',
+    name: 'Support',
+    headcount: 1,
+    sub: 'Inbound triage, response drafting, and customer knowledge.',
+    cards: [
+      { title: 'Ticket Triage', desc: 'Classify and prioritize an incoming ticket with next-step recommendation.', skill: 'customer-support:ticket-triage',
+        inputs: [{ key: 'ticket', label: 'Ticket content', type: 'textarea' }],
+        prompt: '/customer-support:ticket-triage\n\n{ticket}' },
+      { title: 'Draft Response', desc: 'On-brand customer response — empathetic, specific, actionable.', skill: 'customer-support:draft-response',
+        inputs: [
+          { key: 'thread', label: 'Customer message / thread', type: 'textarea' },
+          { key: 'tone', label: 'Tone', type: 'select', options: ['standard', 'apology', 'firm', 'celebratory'] }
+        ],
+        prompt: '/customer-support:draft-response\n\nTone: {tone}\n\n{thread}' },
+      { title: 'Customer Research', desc: 'Multi-source research on a customer before a touchpoint.', skill: 'customer-support:customer-research',
+        extraRoles: ['sales'],
+        inputs: [{ key: 'customer', label: 'Customer / company', placeholder: 'Acme Corp' }],
+        prompt: '/customer-support:customer-research {customer}' },
+      { title: 'KB Article', desc: 'Draft a knowledge-base article from a resolved issue.', skill: 'customer-support:kb-article',
+        inputs: [
+          { key: 'topic', label: 'Topic / question', placeholder: 'How do I reset my account password?' },
+          { key: 'resolution', label: 'Resolution / steps', type: 'textarea' }
+        ],
+        prompt: '/customer-support:kb-article\n\nTopic: {topic}\nResolution:\n{resolution}' },
+    ]
+  },
+];
+
+const TOP_BAR = {
+  'morning-briefing': {
+    title: 'Morning Briefing',
+    sub: 'Run your daily AM briefing now.',
+    prompt: 'Run my morning briefing using the configured trigger sources (calendar, email, Slack, pipeline). Output as branded HTML.',
+  },
+  'wbr': {
+    title: 'Weekly Business Review',
+    sub: 'Guided WBR. Answer 3 quick questions and Claude builds the report.',
+    inputs: [
+      { key: 'weekending', label: 'Week ending (date)', placeholder: '2026-04-25' },
+      { key: 'audience', label: 'Audience', type: 'select', options: ['Internal team', 'Leadership only', 'Investors / advisors'] },
+      { key: 'highlights', label: 'Highlight wins, lowlights, or both?', type: 'select', options: ['Both', 'Wins only', 'Lowlights only'] },
+    ],
+    prompt:
+      'Generate a Weekly Business Review for The Audible.\n\n' +
+      'Week ending: {weekending}\n' +
+      'Audience: {audience}\n' +
+      'Highlight focus: {highlights}\n\n' +
+      'Pull and synthesize from:\n' +
+      '- /sales:pipeline-review and /sales:forecast\n' +
+      '- /marketing:performance-report\n' +
+      '- Customer support ticket volume / themes (customer-support skills)\n' +
+      '- Net-new MRR and churn vs. plan (use project_audible_state memory + GOALS.md)\n\n' +
+      'Output as a branded HTML report using the-audible-design system. Section structure: ' +
+      'Headline metrics, Pipeline & forecast, Marketing performance, Customer health, Lowlights/risks, Next-week priorities.'
+  }
+};
+
+/* ───────── RENDER ───────── */
+
+const tabsEl = document.getElementById('tabs');
+const panelsEl = document.getElementById('panels');
+
+// Filter roles to show, based on current role. Admin sees all.
+const visibleRoles = (CURRENT_ROLE === 'admin')
+  ? ROLES
+  : ROLES.filter(r => r.id === CURRENT_ROLE);
+
+// Build the cards each role tab should show.
+// A card appears in a tab if: tab.id === card's primary role  OR  tab.id is in card.extraRoles.
+function cardsForRole(roleId) {
+  const out = [];
+  ROLES.forEach(r => {
+    r.cards.forEach(c => {
+      if (r.id === roleId) {
+        out.push(c);
+      } else if (Array.isArray(c.extraRoles) && c.extraRoles.includes(roleId)) {
+        out.push(c);
+      }
+    });
+  });
+  return out;
+}
+
+visibleRoles.forEach((role, idx) => {
+  const tab = document.createElement('button');
+  tab.className = 'tab' + (idx === 0 ? ' active' : '');
+  tab.dataset.role = role.id;
+  const cards = cardsForRole(role.id);
+  tab.innerHTML = `${role.name} <span class="count">· ${cards.length}</span>`;
+  tab.addEventListener('click', () => activateRole(role.id));
+  tabsEl.appendChild(tab);
+
+  const panel = document.createElement('section');
+  panel.className = 'panel' + (idx === 0 ? ' active' : '');
+  panel.dataset.role = role.id;
+  panel.innerHTML = `
+    <div class="panel-header">
+      <div class="panel-bar"></div>
+      <div class="panel-title">${role.name}</div>
+      <div class="panel-sub">${role.sub}</div>
+    </div>
+    <div class="grid"></div>
+  `;
+  const grid = panel.querySelector('.grid');
+  cards.forEach(card => grid.appendChild(renderCard(card)));
+  panelsEl.appendChild(panel);
+});
+
+// If somehow no roles match (bad role value), fall back to gate
+if (visibleRoles.length === 0) {
+  window.location.replace('gate.html?switch=role');
+}
+
+// Footer role label + sign out
+const footerRole = document.getElementById('footerRole');
+if (footerRole) {
+  footerRole.textContent = CURRENT_ROLE === 'admin' ? 'Admin' : (visibleRoles[0]?.name || CURRENT_ROLE);
+}
+document.getElementById('signOut')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  localStorage.removeItem(STORAGE_KEY);
+  window.location.replace('gate.html');
+});
+
+function renderCard(card) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `
+    <div class="card-title">${card.title}</div>
+    <div class="card-desc">${card.desc}</div>
+    <div class="card-meta">
+      <div class="card-skill">${card.skill}</div>
+      <div class="card-arrow">→</div>
+    </div>
+  `;
+  el.addEventListener('click', () => runCard(card));
+  return el;
+}
+
+function activateRole(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.role === id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.dataset.role === id));
+}
+
+/* ───────── HERO ACTIONS ───────── */
+
+document.querySelectorAll('[data-action]').forEach(btn => {
+  btn.addEventListener('click', () => runCard(TOP_BAR[btn.dataset.action]));
+});
+
+/* ───────── EXECUTION ───────── */
+
+function runCard(card) {
+  if (!card.inputs || card.inputs.length === 0) {
+    fire(card.prompt);
+    return;
+  }
+  openModal(card);
+}
+
+function fire(prompt) {
+  const url = 'https://claude.ai/new?q=' + encodeURIComponent(prompt);
+  // Copy to clipboard as fallback
+  navigator.clipboard?.writeText(prompt).catch(() => {});
+  window.open(url, '_blank', 'noopener');
+  showToast('Opened in Claude · prompt also copied to clipboard');
+}
+
+/* ───────── MODAL ───────── */
+
+const backdrop = document.getElementById('modalBackdrop');
+const mTitle = document.getElementById('modalTitle');
+const mSub = document.getElementById('modalSub');
+const mForm = document.getElementById('modalForm');
+const mSubmit = document.getElementById('modalSubmit');
+const mCancel = document.getElementById('modalCancel');
+let activeCard = null;
+
+function openModal(card) {
+  activeCard = card;
+  mTitle.textContent = card.title;
+  mSub.textContent = card.sub || (card.skill ? card.skill : '');
+  mForm.innerHTML = '';
+  card.inputs.forEach(inp => {
+    const wrap = document.createElement('div');
+    wrap.className = 'field';
+    const label = document.createElement('label');
+    label.textContent = inp.label;
+    label.htmlFor = 'f_' + inp.key;
+    wrap.appendChild(label);
+    let field;
+    if (inp.type === 'textarea') {
+      field = document.createElement('textarea');
+    } else if (inp.type === 'select') {
+      field = document.createElement('select');
+      (inp.options || []).forEach(opt => {
+        const o = document.createElement('option');
+        o.value = opt; o.textContent = opt;
+        field.appendChild(o);
+      });
+    } else {
+      field = document.createElement('input');
+      field.type = 'text';
+    }
+    field.id = 'f_' + inp.key;
+    field.name = inp.key;
+    if (inp.placeholder) field.placeholder = inp.placeholder;
+    wrap.appendChild(field);
+    mForm.appendChild(wrap);
+  });
+  backdrop.classList.add('open');
+  setTimeout(() => mForm.querySelector('input,textarea,select')?.focus(), 50);
+}
+
+function closeModal() {
+  backdrop.classList.remove('open');
+  activeCard = null;
+}
+
+mCancel.addEventListener('click', closeModal);
+backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal(); });
+
+mSubmit.addEventListener('click', () => {
+  if (!activeCard) return;
+  const values = {};
+  activeCard.inputs.forEach(inp => {
+    const f = document.getElementById('f_' + inp.key);
+    values[inp.key] = (f.value || '').trim();
+  });
+  let prompt = activeCard.prompt;
+  Object.entries(values).forEach(([k, v]) => {
+    prompt = prompt.replaceAll('{' + k + '}', v || '(not provided)');
+  });
+  closeModal();
+  fire(prompt);
+});
+
+/* ───────── TOAST ───────── */
+
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
